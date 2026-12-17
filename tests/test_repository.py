@@ -1,6 +1,6 @@
 """Dataset, notebook syntax, and quick model-fit smoke checks.
 
-These intentionally do not validate the archived reported model accuracy.
+These do not reproduce the full results written by the notebook.
 """
 import ast
 import csv
@@ -56,7 +56,7 @@ class NotebookRepositoryChecks(unittest.TestCase):
     def test_actual_training_not_placeholder(self):
         notebook = json.loads((ROOT / "notebook" / "Phishing_Website_Detection_Final.ipynb").read_text(encoding="utf-8"))
         source = "\n".join("".join(c["source"]) for c in notebook["cells"] if c["cell_type"] == "code")
-        for required in ("cross_validate(", "tuner.fit(", "best_rf.predict(", "reduced_rf.fit(", "unsupervised_model.fit("):
+        for required in ("drop_duplicates(", "cross_validate(", "tuner.fit(", "best_rf.predict(", "reduced_rf.fit(", "unsupervised_model.fit("):
             self.assertIn(required, source)
 
 

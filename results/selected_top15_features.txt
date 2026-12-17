@@ -1,15 +1,15 @@
 HTTPS
 AnchorURL
 Safe Score
+PrefixSuffix-
+SubDomains
 Suspicion Score
 WebsiteTraffic
-SubDomains
 LinksInScriptTags
-PrefixSuffix-
+ServerFormHandler
 Neutral Score
 LinksPointingToPage
-RequestURL
 DomainRegLen
-ServerFormHandler
-AgeofDomain
+RequestURL
 UsingIP
+AgeofDomain

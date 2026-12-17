@@ -1,52 +1,18 @@
-Phishing Website Detection - Corrected Final Results
+Phishing Website Detection - results written by the notebook
 
-Dataset
--------
-Rows: 11054
-Raw columns: 32
-Target: class
-Target values: -1 (phishing), 1 (legitimate)
-Dropped identifier: Index
-Missing values: 0
-Duplicate rows: 0
+Raw rows: 11054
+Duplicate rows removed (ignoring Index): 5205
+Rows used: 5849 (train 4679, test 1170)
 
-Engineered Features
--------------------
-Suspicion Score: count of -1 values across the 30 original website features
-Safe Score: count of +1 values across the 30 original website features
-Neutral Score: count of 0 values across the 30 original website features
+Baselines (5-fold CV on training data)
+              Model  CV weighted F1 mean  CV weighted F1 std  CV phishing recall mean
+      Random Forest               0.9436              0.0076                   0.9379
+                SVM               0.9385              0.0100                   0.9271
+Logistic Regression               0.9231              0.0124                   0.9164
+                KNN               0.9211              0.0107                   0.9337
 
-Baseline Models
----------------
-              Model  Accuracy  Precision   Recall  F1 Score  Phishing Recall
-Logistic Regression  0.940299   0.940276 0.940299  0.940259         0.926456
-      Random Forest  0.973768   0.973870 0.973768  0.973738         0.960163
-                SVM  0.962913   0.963041 0.962913  0.962861         0.945863
-                KNN  0.944821   0.944800 0.944821  0.944804         0.934627
-   Isolation Forest  0.477160   0.477705 0.477160  0.477423         0.414709
-
-Best Baseline Model
--------------------
-Random Forest
-Accuracy: 0.9738
-Weighted F1: 0.9737
-
-Tuned Random Forest
--------------------
-Best parameters: {'n_estimators': 250, 'min_samples_split': 2, 'min_samples_leaf': 1, 'max_features': 'sqrt', 'max_depth': 20, 'bootstrap': False}
-Accuracy: 0.9747
-Precision: 0.9748
-Recall: 0.9747
-Weighted F1: 0.9746
-Phishing Recall: 0.9622
-Confusion matrix [-1,1]: [[942, 37], [19, 1213]]
-
-Feature Selection
------------------
-Top 15 features retained out of 33.
-Accuracy: 0.9692
-Weighted F1: 0.9692
-
-Conclusion
-----------
-The tuned Random Forest is the strongest final model. Feature selection reduces the input set to 15 features while preserving performance close to the full tuned model.
+Tuned Random Forest parameters: {'n_estimators': 350, 'min_samples_split': 5, 'min_samples_leaf': 1, 'max_features': 'sqrt', 'max_depth': 30, 'bootstrap': False}
+Tuned Random Forest (held-out test): accuracy=0.9453, weighted_f1=0.9453, phishing_precision=0.9500, phishing_recall=0.9437
+Confusion matrix [-1, 1]: [[570, 34], [30, 536]]
+Top 15 features only: accuracy=0.9410, weighted_f1=0.9410, phishing_precision=0.9466, phishing_recall=0.9387
+Isolation Forest (unsupervised): accuracy=0.4470, weighted_f1=0.4471, phishing_precision=0.4626, phishing_recall=0.4404

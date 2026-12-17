@@ -20,6 +20,7 @@ The project uses a phishing website dataset obtained from Kaggle. See [dataset p
 - **11,054 website samples**
 - **30 original website features**
 - Numerical feature values encoded mainly as `-1`, `0`, and `1`
+- **5,205 rows are duplicates** once `Index` is ignored; they are removed, leaving 5,849 samples
 - Target column: `class`
 - Identifier column `Index` was removed before model training
 
@@ -47,45 +48,41 @@ Five models were evaluated:
 
 The models were evaluated using accuracy, precision, recall, F1-score, and confusion matrices.
 
-## Historical Model Comparison (Previously Saved Experiment)
+## Results
 
-| Model | Weighted F1 Score |
+All figures come from the notebook, after removing duplicate rows.
+
+### Model comparison (5-fold cross-validation on training data)
+
+| Model | Weighted F1 | Phishing recall |
+|---|---:|---:|
+| Random Forest | **0.944** | **0.938** |
+| SVM | 0.939 | 0.927 |
+| Logistic Regression | 0.923 | 0.916 |
+| KNN | 0.921 | 0.934 |
+
+### Tuned Random Forest (held-out test, 1,170 sites)
+
+| Metric | Value |
 |---|---:|
-| Logistic Regression | 0.9403 |
-| Random Forest | **0.9737** |
-| SVM | 0.9629 |
-| KNN | 0.9448 |
-| Isolation Forest | 0.4774 |
+| Weighted F1 | 0.945 |
+| Phishing precision | 0.950 |
+| Phishing recall | 0.944 |
 
-**Random Forest achieved the strongest reported baseline in the archived results.** These values are historical results, not a guarantee that a fresh run of the reproducible notebook will yield identical numbers.
-
-## Historical Hyperparameter Tuning
-
-Random Forest was optimized using `RandomizedSearchCV`.
-
-After tuning:
-
-- **Accuracy:** approximately `0.9747`
-- **Weighted F1-score:** approximately `0.9746`
-
-The previously recorded tuned model produced the following confusion matrix using the class order `[-1, 1]` (rows = actual class, columns = predicted class; top-right = 37 missed phishing sites):
+Confusion matrix, class order `[-1, 1]` (rows = actual):
 
 ```text
-[[ 942,  37],
- [  19, 1213]]
+[[570,  34],
+ [ 30, 536]]
 ```
 
-This means the final model correctly classified the large majority of both phishing and legitimate websites.
+34 of 604 phishing sites were missed.
 
-## Historical Feature Selection
+With only the 15 most important features, weighted F1 is **0.941**. Isolation Forest, an unsupervised baseline, scores 0.447.
 
-Feature importance from the tuned Random Forest model was used to select the **15 most important features**.
+### Why these are lower than earlier versions
 
-The reduced model achieved:
-
-- **Weighted F1-score:** approximately `0.9692`
-
-This shows that the model can retain strong predictive performance while using fewer input features.
+Earlier versions reported about 0.975 weighted F1. That run kept the duplicate rows, so identical samples appeared in both the training and the test set, which inflated the score.
 
 ## Repository Structure
 
@@ -159,7 +156,7 @@ The notebook performs the complete pipeline:
 
 1. Loads and inspects the dataset
 2. Removes the identifier column
-3. Creates engineered features
+3. Removes duplicate rows and creates engineered features
 4. Explicitly defines `class` as the target
 5. Performs a stratified 80/20 train-test split with random_state=42
 6. Compares four supervised models with five-fold cross-validation on training data only
@@ -170,11 +167,10 @@ The notebook performs the complete pipeline:
 
 ## Key Findings
 
-- Random Forest was the best-performing baseline model.
-- Hyperparameter tuning slightly improved performance further.
-- SVM also performed strongly.
-- Feature selection reduced dimensionality while preserving most of the model's performance.
-- Isolation Forest performed significantly worse because this task is primarily a supervised binary classification problem rather than a pure anomaly-detection problem.
+- Removing duplicates matters: it lowers the tuned model's weighted F1 from about 0.975 to 0.945.
+- Random Forest performed best in cross-validation, with SVM close behind.
+- The 15-feature model is nearly as accurate as the full one.
+- Isolation Forest performed poorly: this is a supervised classification problem, not anomaly detection.
 
 ## Real-World Deployment Concept
 
@@ -207,26 +203,12 @@ Possible improvements include:
 
 ## Conclusion
 
-This project demonstrates how machine learning can be applied to phishing detection through a reproducible training and evaluation workflow. New runs should be evaluated on their own output rather than assuming the archived measurements will match.
+A tuned Random Forest reaches about **0.945 weighted F1** on de-duplicated data, and a 15-feature version stays close to it. Offline scores on one dataset do not show how the model would perform on new phishing sites.
 
-The archived experiment reported a tuned Random Forest **weighted F1-score of approximately 0.9746**, while feature selection showed that strong performance can still be maintained with a smaller set of high-value features.
+## Reproducibility
 
-The project connects machine learning experimentation with a practical cybersecurity use case and realistic deployment concepts.
-
-
-## Automated integrity checks
-
-GitHub Actions installs pinned Python dependencies, checks CSV schema/sample count, parses notebook code cells, verifies training statements, and executes a **small Random Forest fitting smoke test** against the dataset. These checks **do not** run the notebook's full tuning and model comparison, nor independently validate the historical reported accuracy.
-
-## Reproducibility and evaluation caveats
-
-- The notebook now contains executable model fitting, cross-validation, Random Forest tuning, held-out evaluation, feature selection, and an explicitly separate Isolation Forest experiment.
-- The existing files under `results/` and the numerical results elsewhere in this README are **historical outputs** from an earlier experiment. They have not been regenerated by this revision and must not be presented as newly verified results.
-- The same 20% held-out set is used for final and reduced-model comparisons. This is useful for exploration, **not** an independent replication of model performance.
-- The likely Kaggle dataset page is now documented in `data/README.md`. Its exact publication license, this CSV's origin/version, and the right to redistribute both CSVs remain **unverified**. The UCI dataset's CC BY 4.0 license must not be assumed to apply to these Kaggle copies without confirming provenance.
-- To execute from the repository root, launch Jupyter and open `notebook/Phishing_Website_Detection_Final.ipynb`; relative dataset paths also work from `notebook/`.
-- Claims about production-time phishing detection require evaluation on new websites and a validated real-time feature extraction pipeline.
-
-## Dependency versions
-
-`requirements.txt` records a pinned Python 3.11 reference environment to reduce installation drift. These pins support repeatable setup but **do not guarantee** identical results across hardware, dataset revisions, or implementations. The archived metrics remain unverified by CI. Prefer an isolated virtual environment.
+- Running the notebook top to bottom regenerates everything in `results/`.
+- The published figures were produced with the library versions pinned in `requirements.txt` on Python 3.13; other versions or hardware may give slightly different numbers.
+- GitHub Actions checks the dataset schema, parses the notebook and fits a small smoke-test model. It does not reproduce the full results.
+- The full and reduced models are compared on the same held-out set, so that comparison is exploratory.
+- Dataset origin and redistribution rights are unconfirmed: see [data/README.md](data/README.md).
